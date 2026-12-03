@@ -4,15 +4,16 @@ module.exports = defineConfig({
   lintOnSave: false,
   devServer: {
     port: 8081,
-    proxy: {
-      '/': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-        ws: false,
-        pathRewrite: {
-          '^/': ''
-        }
-      }
-    }
+    // 使用后端 CorsConfig 跨域访问后，关闭前端代理
+    // proxy: {
+    //   '/': {
+    //     target: 'http://localhost:8080',
+    //     changeOrigin: true,
+    //     ws: false,
+    //     pathRewrite: {
+    //       '^/': ''
+    //     }
+    //   }
+    // }
   }
 })

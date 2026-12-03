@@ -1,8 +1,9 @@
 <template>
   <el-container>
     <!-- <el-header>Header</el-header> -->
-    <el-header style="font-size: 40px; background-color: rgb(238, 241, 246)">
-      Quiz后台管理
+    <el-header style="font-size: 40px; background-color: rgb(238, 241, 246); display: flex; justify-content: space-between; align-items: center;">
+      <span>Quiz后台管理</span>
+      <el-button type="danger" size="mini" @click="logout">退出</el-button>
     </el-header>
     <el-container>
       <el-aside width="200px" style="background-color: rgb(238, 241, 246)">
@@ -146,6 +147,7 @@
 
 <script>
 import axios from "axios";
+import { logoutAndRedirect } from "@/utils/auth";
 
 const emptyQuestionForm = () => ({
   id: null,
@@ -363,6 +365,9 @@ export default {
             message: "已取消删除",
           });
         });
+    },
+    logout() {
+      logoutAndRedirect(this);
     },
   },
   mounted() {

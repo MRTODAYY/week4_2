@@ -8,6 +8,10 @@ import axios from 'axios';
 Vue.use(ElementUI);
 Vue.config.productionTip = false
 
+// 跨域请求直接访问后端接口地址并携带凭证
+axios.defaults.baseURL = 'http://localhost:8080';
+axios.defaults.withCredentials = true;
+
 // 每次请求自动携带本地保存的 JWT 令牌
 axios.interceptors.request.use(
   (config) => {
