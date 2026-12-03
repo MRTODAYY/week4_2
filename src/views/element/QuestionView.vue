@@ -79,7 +79,7 @@
                 <!-- <p>姓名：{{ scope.row.name }}</p>
                 <p>住址：{{ scope.row.address }}</p> -->
                 <div slot="reference" class="name-wrapper">
-                  <span>{{ scope.row.question }}</span>
+                  <span>{{ scope.row.questionText }}</span>
                   <!-- <el-tag size="medium">{{ scope.row.question }}</el-tag> -->
                 </div>
               <!-- </el-popover> -->
@@ -88,7 +88,7 @@
           <el-table-column label="选项">
             <template slot-scope="scope">
               <!-- <i class="el-icon-time"></i> -->
-              <span>{{ scope.row.options }}</span>
+              <span>{{ Array.isArray(scope.row.options) ? scope.row.options.join(', ') : scope.row.options }}</span>
             </template>
           </el-table-column>
           <el-table-column label="答案" width="100">
@@ -107,7 +107,15 @@
 
         <br />
         <!-- 分页 -->
-        <el-pagination background layout="prev, pager, next" :total="1000" :page-size="4" style="margin-top: 20px;">
+        <el-pagination
+          background
+          layout="prev, pager, next"
+          :page-size="pageSize"
+          :total="total"
+          :current-page="currentPage"
+          @current-change="handlePageChange"
+          style="margin-top: 20px;"
+        >
         </el-pagination>
 
         <!-- 弹出的添加用户的会话框 -->
@@ -149,12 +157,17 @@
 </template>
 
 <script>
+import axios from "axios";
+
 export default {
   name: "QuestionView",
   data() {
     return {
       dialogFormVisible: false,
       formLabelWidth: "80px",
+      currentPage: 1,
+      pageSize: 5,
+      total: 0,
       form: {
         questionTitle: "",
         optionA: "",
@@ -164,15 +177,33 @@ export default {
         answer: "",
       },
       formInline: { question: "" },
-      tableData: [
-        { id: "1", question: "法国的首都是哪个城市？", options: "巴黎, 巴黎, 巴黎, 巴黎", answer: "巴黎" },
-        { id: "2", question: "法国的首都是哪个城市？", options: "巴黎, 巴黎, 巴黎, 巴黎", answer: "巴黎" },
-        { id: "3", question: "法国的首都是哪个城市？", options: "巴黎, 巴黎, 巴黎, 巴黎", answer: "巴黎" },
-        { id: "4", question: "法国的首都是哪个城市？", options: "巴黎, 巴黎, 巴黎, 巴黎", answer: "巴黎" }
-      ],
+      tableData: [],
     };
   },
   methods: {
+    handlePageChange(page) {
+      this.currentPage = page;
+      axios
+        .get("/questions", {
+          params: {
+            page: this.currentPage,
+            pageSize: this.pageSize,
+          },
+        })
+        .then((response) => {
+          const res = response.data;
+          if (res && res.code === 1 && res.data) {
+            this.tableData = res.data.qsBeanList || [];
+            this.total = res.data.total || 0;
+          } else {
+            this.$message.error((res && res.msg) || "获取题目列表失败");
+          }
+        })
+        .catch((error) => {
+          console.error("Error fetching questions:", error);
+          this.$message.error("获取题目列表失败");
+        });
+    },
     onAddNewQuestion() {
       this.form = { questionTitle: "", optionA: "", optionB: "", optionC: "", optionD: "", answer: "" };
       this.dialogFormVisible = true;
@@ -180,6 +211,9 @@ export default {
     onSubmit() { console.log("submit!"); },
     handleEdit(index, row) { console.log(index, row); },
     handleDelete(index, row) { console.log(index, row); }
+  },
+  mounted() {
+    this.handlePageChange(1);
   },
 };
 </script>
